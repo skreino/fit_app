@@ -1,0 +1,46 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Fraunces", serif;
+  --color-cream: #fffdf8;
+  --color-forest: #29423a;
+  --color-sage: #789477;
+  --color-lime: #d9e9a7;
+  --color-mist: #eef1e8;
+  --color-citrus: #eebc60;
+  --color-clay: #cf8067;
+  --color-water: #73aeb6;
+  --shadow-soft: 0 12px 30px rgba(46, 77, 66, .08);
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: #edf0e8; color: #29423a; font-family: "DM Sans", sans-serif; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .35; }
+.app-shell { position: relative; min-height: 100vh; max-width: 480px; margin: auto; overflow-x: hidden; background: #fffdf8; box-shadow: 0 0 60px rgba(41,66,58,.08); }
+.content { min-height: 100vh; padding: 28px 18px calc(100px + env(safe-area-inset-bottom)); background: radial-gradient(circle at 110% -5%, rgba(217,233,167,.3), transparent 24%), #fffdf8; animation: rise .45s ease both; }
+.card { border: 1px solid rgba(41,66,58,.055); border-radius: 22px; background: rgba(255,255,255,.88); box-shadow: var(--shadow-soft); }
+.eyebrow { margin: 0 0 6px; color: rgba(41,66,58,.48); font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+.metric { font-family: "Fraunces"; font-size: 20px; font-weight: 700; color: #29423a; }
+.micro { color: rgba(41,66,58,.45); font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.icon-btn { display: grid; height: 34px; width: 34px; place-items: center; border-radius: 999px; border: 0; background: #eef1e8; color: #789477; transition: .2s ease; }
+.icon-btn:active { transform: scale(.9); }
+.mini-add { display:flex; align-items:center; gap:3px; border:0; border-radius:999px; background:#eef1e8; padding:6px 8px; color:#789477; font-size:10px; font-weight:700; }
+.demo-banner { display:flex; width:100%; align-items:center; justify-content:space-between; border:1px solid rgba(120,148,119,.16); border-radius:20px; background:linear-gradient(115deg, rgba(217,233,167,.56), rgba(255,255,255,.7)); padding:15px 16px; box-shadow:var(--shadow-soft); }
+.bottom-nav { position:fixed; bottom:0; z-index:30; display:flex; width:100%; max-width:480px; justify-content:space-around; border-top:1px solid rgba(41,66,58,.06); background:rgba(255,253,248,.92); padding:10px 8px calc(10px + env(safe-area-inset-bottom)); backdrop-filter:blur(18px); }
+.nav-item { display:flex; min-width:58px; flex-direction:column; align-items:center; gap:4px; border:0; background:transparent; color:rgba(41,66,58,.35); font-size:9px; font-weight:700; transition:.2s ease; }
+.nav-item.active { color:#789477; transform:translateY(-2px); }
+.sheet { border-radius:28px 28px 0 0; background:#fffdf8; box-shadow:0 -20px 50px rgba(41,66,58,.16); animation:sheet .28s ease both; }
+.input { width:100%; border:1px solid rgba(41,66,58,.1); border-radius:14px; background:white; padding:13px 12px; color:#29423a; font-family:inherit; font-size:14px; outline:none; transition:.2s; }
+.input:focus { border-color:#789477; box-shadow:0 0 0 3px rgba(120,148,119,.13); }
+.primary,.secondary { border:0; border-radius:15px; padding:14px 17px; font-family:inherit; font-size:13px; font-weight:700; transition:.2s ease; }
+.primary { background:#29423a; color:#fffdf8; box-shadow:0 10px 20px rgba(41,66,58,.16); }
+.secondary { background:#eef1e8; color:#29423a; }
+.primary:active,.secondary:active { transform:scale(.98); }
+.food-action { display:grid; height:28px; width:28px; place-items:center; border:0; border-radius:999px; background:transparent; color:#789477; }
+.food-action:hover { background:#eef1e8; }
+.onboarding-title { max-width:350px; font-family:"Fraunces"; font-size:39px; font-weight:700; line-height:1.05; color:#29423a; }
+.onboarding-copy { margin-top:12px; max-width:330px; font-size:14px; line-height:1.6; color:rgba(41,66,58,.56); }
+@keyframes rise { from { opacity:0; transform:translateY(7px) } to { opacity:1; transform:none } }
+@keyframes sheet { from { transform:translateY(100%) } to { transform:none } }
