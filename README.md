@@ -31,3 +31,7 @@ In alternativa, dalla cartella del progetto puoi usare `npx vercel`.
 ## Persistenza
 
 I dati vengono salvati nel browser con la chiave LocalStorage versionata `fitdiet:v1`. Il layer di persistenza è isolato in `src/store.jsx`, così potrà essere sostituito con API backend in una fase successiva.
+
+## Libreria alimenti
+
+Il diario include una ricerca assistita con una base locale di alimenti comuni e risultati prodotto forniti da [Open Food Facts](https://world.openfoodfacts.org), distribuiti secondo licenza [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). I valori restano modificabili dall'utente prima del salvataggio.

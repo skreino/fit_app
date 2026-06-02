@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import {
   Apple, ArrowLeft, ArrowRight, CalendarDays, Check, ChevronRight,
-  CircleUserRound, Droplets, Flame, Home, Leaf, Minus, NotebookPen,
-  Pencil, Plus, RotateCcw, Salad, Scale, Sparkles, Target, Trash2, TrendingDown,
+  CircleUserRound, Database, Droplets, Flame, Home, Leaf, LoaderCircle, Minus, NotebookPen,
+  Pencil, Plus, RotateCcw, Salad, Scale, Search, Sparkles, Target, Trash2, TrendingDown,
   X
 } from 'lucide-react'
 import { AppProvider, calculateCalories, useApp } from './store'
+import { searchFoods } from './services/foodApi'
 
 const tabs = [
   ['home', 'Home', Home],
@@ -107,12 +108,60 @@ function Dashboard({ setTab, openOnboarding }) {
   </>
 }
 
-function FoodForm({ initial, meal, onClose }) {
+function FoodSearch({ onSelect, onManual }) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState([])
+  const [status, setStatus] = useState('idle')
+  const runSearch = async (e) => {
+    e.preventDefault()
+    if (query.trim().length < 3) return setStatus('short')
+    setStatus('loading')
+    try {
+      const foods = await searchFoods(query)
+      setResults(foods)
+      setStatus(foods.length ? 'ready' : 'empty')
+    } catch {
+      setStatus('error')
+    }
+  }
+  return <div>
+    <div className="mb-4 rounded-2xl bg-mist/70 p-4"><div className="mb-2 flex items-center gap-2 text-sage"><Database size={17} /><p className="text-xs font-bold uppercase tracking-widest">Libreria alimenti</p></div><p className="text-xs leading-relaxed text-forest/55">Cerca un prodotto e compila calorie e macro automaticamente. Potrai correggere ogni valore prima di salvarlo.</p></div>
+    <form className="flex gap-2" onSubmit={runSearch}><input autoFocus className="input" value={query} onChange={e => setQuery(e.target.value)} placeholder="es. yogurt greco, pasta, avena..." /><button aria-label="Cerca alimento" className="primary !px-4"><Search size={18} /></button></form>
+    {status === 'short' && <p className="mt-3 text-xs text-clay">Scrivi almeno 3 caratteri per iniziare la ricerca.</p>}
+    {status === 'loading' && <div className="flex items-center justify-center gap-2 py-8 text-sm text-sage"><LoaderCircle className="animate-spin" size={18} /> Cerco nella libreria...</div>}
+    {status === 'empty' && <Empty>Nessun prodotto trovato. Prova una ricerca più semplice.</Empty>}
+    {status === 'error' && <p className="mt-4 rounded-xl bg-clay/10 p-3 text-xs text-clay">La libreria non è raggiungibile in questo momento. Puoi continuare manualmente.</p>}
+    {results.length > 0 && <div className="mt-4 max-h-[42vh] space-y-2 overflow-y-auto pr-1">{results.map(food => <button key={food.id} type="button" onClick={() => onSelect(food)} className="food-result">
+      {food.image ? <img src={food.image} alt="" className="h-12 w-12 rounded-xl object-contain bg-white" /> : <div className="grid h-12 w-12 place-items-center rounded-xl bg-lime/35"><Apple size={18} className="text-sage" /></div>}
+      <div className="min-w-0 flex-1 text-left"><p className="truncate text-sm font-bold text-forest">{food.name}</p><p className="truncate text-xs text-forest/45">{food.brand || food.source} · {food.calories} kcal / 100 g</p></div><ChevronRight size={16} className="shrink-0 text-sage" />
+    </button>)}</div>}
+    <button onClick={onManual} type="button" className="secondary mt-4 w-full">Inserisci manualmente</button>
+    <p className="mt-3 text-center text-[10px] text-forest/35">Prodotti da <a className="underline" href="https://world.openfoodfacts.org" target="_blank" rel="noreferrer">Open Food Facts</a> · <a className="underline" href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noreferrer">ODbL</a></p>
+  </div>
+}
+
+function FoodForm({ initial, meal, date, onClose }) {
   const { dispatch } = useApp()
   const [form, setForm] = useState(initial || { name: '', quantity: '', calories: '', protein: '', carbs: '', fat: '' })
-  const set = (k, v) => setForm({ ...form, [k]: v })
-  const submit = (e) => { e.preventDefault(); dispatch({ type: initial ? 'EDIT_FOOD' : 'ADD_FOOD', date: initial?.date || today(), meal, food: { ...form, id: initial?.id || crypto.randomUUID() } }); onClose() }
+  const [mode, setMode] = useState(initial ? 'form' : 'search')
+  const [libraryFood, setLibraryFood] = useState(null)
+  const set = (k, v) => {
+    if (k === 'quantity' && libraryFood) {
+      const grams = Number.parseFloat(v) || 0
+      const scaled = key => Math.round((libraryFood[key] * grams / 100) * 10) / 10
+      return setForm({ ...form, quantity: v, calories: Math.round(scaled('calories')), protein: scaled('protein'), carbs: scaled('carbs'), fat: scaled('fat') })
+    }
+    setForm({ ...form, [k]: v })
+  }
+  const selectFood = (food) => {
+    setLibraryFood(food)
+    setForm({ name: food.name, quantity: '100', calories: food.calories, protein: food.protein, carbs: food.carbs, fat: food.fat, source: food.source })
+    setMode('form')
+  }
+  const submit = (e) => { e.preventDefault(); dispatch({ type: initial ? 'EDIT_FOOD' : 'ADD_FOOD', date, meal, food: { ...form, quantity: `${form.quantity}${libraryFood && !String(form.quantity).includes('g') ? ' g' : ''}`, id: initial?.id || crypto.randomUUID() } }); onClose() }
+  if (mode === 'search') return <FoodSearch onSelect={selectFood} onManual={() => setMode('form')} />
   return <form className="space-y-3" onSubmit={submit}>
+    {!initial && <button type="button" onClick={() => setMode('search')} className="mb-1 flex items-center gap-2 text-xs font-bold text-sage"><ArrowLeft size={14} /> Torna alla libreria</button>}
     <Field label="Alimento" required value={form.name} onChange={e => set('name', e.target.value)} placeholder="es. Yogurt greco" />
     <div className="grid grid-cols-2 gap-3"><Field label="Quantità" required value={form.quantity} onChange={e => set('quantity', e.target.value)} placeholder="es. 150 g" /><Field label="Calorie" required type="number" value={form.calories} onChange={e => set('calories', e.target.value)} /></div>
     <div className="grid grid-cols-3 gap-3"><Field label="Proteine" type="number" step=".1" value={form.protein} onChange={e => set('protein', e.target.value)} /><Field label="Carbo" type="number" step=".1" value={form.carbs} onChange={e => set('carbs', e.target.value)} /><Field label="Grassi" type="number" step=".1" value={form.fat} onChange={e => set('fat', e.target.value)} /></div>
@@ -137,7 +186,7 @@ function Diary() {
         {foods.length ? <div className="space-y-2">{foods.map(f => <div key={f.id} className="group flex items-center justify-between rounded-xl bg-mist/55 p-3"><div><p className="text-sm font-bold text-forest">{f.name}</p><p className="text-xs text-forest/45">{f.quantity} · {f.calories} kcal</p></div><div className="flex gap-1"><button onClick={() => setEditing({ ...f, meal, date })} className="food-action"><Pencil size={13} /></button><button onClick={() => dispatch({ type: 'DELETE_FOOD', date, meal, id: f.id })} className="food-action text-clay"><Trash2 size={13} /></button></div></div>)}</div> : <Empty>Nessun alimento aggiunto</Empty>}
       </Card>
     })}</div>
-    {editing && <Sheet title={editing.id ? 'Modifica alimento' : `Aggiungi a ${editing.meal}`} onClose={() => setEditing(null)}><FoodForm initial={editing.id ? editing : null} meal={editing.meal} onClose={() => setEditing(null)} /></Sheet>}
+    {editing && <Sheet title={editing.id ? 'Modifica alimento' : `Aggiungi a ${editing.meal}`} onClose={() => setEditing(null)}><FoodForm initial={editing.id ? editing : null} meal={editing.meal} date={editing.date} onClose={() => setEditing(null)} /></Sheet>}
   </>
 }
 
